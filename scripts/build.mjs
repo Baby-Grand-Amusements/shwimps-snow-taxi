@@ -41,9 +41,15 @@ const game =
   text('src/art.js') +
   '\n' +
   inject(text('src/game.js'), 'MUSIC_HERE', data('assets/Sleighbells.mp3'))
-const notices = [phaser + 'LICENSE.md', 'node_modules/eventemitter3/LICENSE', font + 'LICENSE']
-  .map(text)
-  .join('\n')
+const notices = [
+  text('assets/NOTICE.md'),
+  'Shwimp’s Snow Taxi game and build code',
+  text('LICENSE'),
+  'Third-party notices',
+  text(phaser + 'LICENSE.md'),
+  text('node_modules/eventemitter3/LICENSE'),
+  text(font + 'LICENSE'),
+].join('\n\n')
 const embed = {
   FONT_HERE: data(font + 'files/jersey-10-latin-400-normal.woff2'),
   LICENSES_HERE: notices,

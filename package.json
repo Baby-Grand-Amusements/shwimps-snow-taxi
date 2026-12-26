@@ -2,7 +2,7 @@
   "name": "shwimps-snow-taxi",
   "version": "1.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "A tiny offline winter taxi game starring Shwimp and eight cats who need a lift.",
   "repository": "github:dills122/shwimps-snow-taxi",
   "scripts": {

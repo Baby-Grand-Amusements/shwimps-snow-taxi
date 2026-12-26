@@ -65,4 +65,8 @@ Run `npm run build` after an edit. The `check` command also checks JavaScript sy
 - **Sleighbells** is an original instrumental made with Sound and edited into a 40-second loop.
 - [Phaser](https://phaser.io/) and [EventEmitter3](https://github.com/primus/eventemitter3) are distributed under the MIT license. [Jersey 10](https://github.com/scfried/soft-type-jersey) uses the SIL Open Font License 1.1. Their license texts are included in the built HTML.
 
-No additional license is granted here for the original game code, artwork or music.
+## License
+
+The original game and build code in [src/](src/) and [scripts/](scripts/) is available under the [MIT License](LICENSE).
+
+**Shwimp artwork and music are excluded.** The [asset notice](assets/NOTICE.md) covers the cat sprites, character designs, soundtrack and gameplay screenshot, including copies embedded in the standalone game. If you reuse the code, replace those assets or get permission from their rights holders.
