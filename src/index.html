@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Shwimp’s Snow Taxi</title>
+    <style>
+      @font-face {
+        font-family: Jersey;
+        src: url(data:font/woff2;base64,FONT_HERE);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        background: #10132e;
+        color: #fff6dc;
+        font-family: Jersey, monospace;
+        --yellow: #ffda68;
+        --sky: #b9d8ff;
+        --edge: #596caf;
+        --navy: #22274c;
+        --u: 1px;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        background: radial-gradient(ellipse at center, #303f78 0%, #1a2148 60%, #0d112d);
+        -webkit-user-select: none;
+      }
+      #night {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        font-size: var(--u);
+      }
+      canvas,
+      img {
+        image-rendering: pixelated;
+        display: block;
+      }
+      header,
+      footer,
+      .hud,
+      .stat,
+      .brand,
+      .keys,
+      .key,
+      .tip,
+      .actions,
+      .group {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        height: 24em;
+        padding: 0 1em 1em 0;
+        gap: 4em;
+      }
+      .brand {
+        gap: 3em;
+        white-space: nowrap;
+      }
+      h1 {
+        font-size: 17em;
+        line-height: 0.86;
+        font-weight: 400;
+        text-shadow: 0 0.065em #9f5261, 0 0.125em #090c29;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      b,
+      strong {
+        font-weight: 400;
+        color: var(--yellow);
+      }
+      h1 b {
+        text-shadow: 0 0.065em #b6563e, 0 0.125em #090c29;
+      }
+      #logo {
+        height: 23em;
+        width: 30em;
+      }
+      .actions {
+        gap: 4em;
+      }
+      .hud,
+      button {
+        background: #22294f;
+        box-shadow: 0 0 0 1em #090e2a, inset 0 0 0 1em var(--edge), inset 0 -2em #101631,
+          0 2em #090e2a;
+        border-radius: 3em;
+      }
+      .stat {
+        height: 17em;
+        justify-content: center;
+        gap: 2em;
+        min-width: 44em;
+      }
+      .stat + .stat:before {
+        content: "";
+        width: 1em;
+        height: 8em;
+        background: #475689;
+        margin: 0 2em 0 0;
+      }
+      .stat span {
+        font-size: 10.6em;
+        line-height: 1;
+        text-shadow: 0 0.09em #111334;
+        padding-right: 0.32em;
+        white-space: nowrap;
+      }
+      #time {
+        min-width: 2.2em;
+      }
+      #tips {
+        color: var(--yellow);
+        min-width: 1.8em;
+      }
+      .stat canvas {
+        width: 12em;
+      }
+      button {
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        width: 17em;
+        height: 17em;
+        padding: 0;
+        font-size: inherit;
+        font-family: inherit;
+      }
+      button canvas {
+        width: 11em;
+      }
+      button:hover {
+        background: #394575;
+      }
+      button:active {
+        transform: translateY(1em);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--yellow);
+        outline-offset: 3px;
+      }
+      #mixer {
+        position: relative;
+        display: flex;
+      }
+      #music {
+        border-radius: 3em 0 0 3em;
+      }
+      #levels {
+        border-radius: 0 3em 3em 0;
+        width: 12em;
+        margin-left: -1em;
+      }
+      #levels::after {
+        content: "";
+        width: 5em;
+        height: 3em;
+        background: var(--sky);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+      #levels[aria-expanded="true"]::after {
+        transform: rotate(180deg);
+        background: var(--yellow);
+      }
+      #volumePanel {
+        position: absolute;
+        z-index: 3;
+        top: calc(100% + 4em);
+        right: 0;
+        width: 88em;
+        min-width: 168px;
+        padding: 4em 6em 2em;
+        background: #22294f;
+        border: 1em solid #758bd0;
+        border-radius: 3em;
+        box-shadow: 0 0 0 1em #090e2a, 0 2em #090e2a;
+        white-space: nowrap;
+      }
+      #volumePanel label {
+        display: flex;
+        justify-content: space-between;
+        font-size: max(8em, 16px);
+        line-height: 1.05;
+      }
+      #volumePanel output {
+        color: var(--yellow);
+      }
+      #volume {
+        display: block;
+        appearance: none;
+        -webkit-appearance: none;
+        font-size: inherit;
+        cursor: pointer;
+        width: 100%;
+        height: max(12em, 32px);
+        margin: 0;
+        background: linear-gradient(to right, var(--yellow) var(--level), #566598 var(--level))
+          center/max(100%, 1px) max(2em, 5px) no-repeat;
+        touch-action: none;
+      }
+      #volume:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 1px;
+      }
+      #volume::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: max(5em, 13px);
+        height: max(8em, 20px);
+        border-radius: 1em;
+        background: #fff2c3;
+        box-shadow: 0 0 0 1em #101531, inset 0 -1em #ffa94e;
+      }
+      #volume::-moz-range-thumb {
+        width: max(5em, 13px);
+        height: max(8em, 20px);
+        border: 0;
+        border-radius: 1em;
+        background: #fff2c3;
+        box-shadow: 0 0 0 1em #101531, inset 0 -1em #ffa94e;
+      }
+      #frame {
+        position: relative;
+        background: #232a55;
+        box-shadow: 0 0 0 1em #101430, 0 0 0 2em #758bd0, 0 0 0 3em #090e29, 0 3em 0 3em #080e28;
+        overflow: hidden;
+        border-radius: 2em;
+        cursor: crosshair;
+      }
+      #mount canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      footer {
+        height: 27em;
+        padding: 3em 0 0;
+        gap: 3em;
+      }
+      .tip {
+        gap: 3em;
+      }
+      #boss {
+        width: 26em;
+        height: 23em;
+      }
+      #byline {
+        display: flex;
+        align-items: baseline;
+        gap: 4em;
+      }
+      #errand {
+        font-size: 7.5em;
+        line-height: 1;
+      }
+      #who {
+        font-size: 8em;
+        color: var(--yellow);
+        line-height: 0.94;
+      }
+      #say {
+        font-size: 9.2em;
+        line-height: 1.05;
+        text-shadow: 0 0.09em #080d22;
+      }
+      .keys {
+        gap: 6em;
+        color: var(--sky);
+      }
+      .group {
+        gap: 2.5em;
+      }
+      .key {
+        justify-content: center;
+        padding: 0 2em;
+        height: 10em;
+        border: 1em solid #6575a6;
+        border-radius: 2em;
+        box-shadow: 0 1em #0b0d2e;
+        background: #30395f;
+        color: white;
+      }
+      .key span {
+        font-size: 7.3em;
+        white-space: nowrap;
+      }
+      .group > span {
+        font-size: 8.5em;
+      }
+      #dash {
+        position: relative;
+        overflow: hidden;
+      }
+      #fill {
+        position: absolute;
+        inset: auto 0 0;
+        height: 100%;
+        background: #1c2345;
+        opacity: 0.8;
+      }
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #091235aa;
+        cursor: auto;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .panel {
+        background: #20284e;
+        box-shadow: 0 0 0 1em #899bda, 0 0 0 3em #101333, 0 3em 0 3em #0f1435;
+        border-radius: 4em;
+        width: 240em;
+        padding: 8em 10em;
+        text-align: center;
+      }
+      .panel h2 {
+        font-size: 19em;
+        line-height: 0.95;
+        color: var(--yellow);
+        text-shadow: 0 0.07em #ad493b, 0 0.14em #141630;
+        margin: 0 0 0.33em;
+        font-weight: 400;
+      }
+      .panel p {
+        font-size: 9.3em;
+        line-height: 1.08;
+        margin: 0.48em 0;
+        color: #d2e5ff;
+      }
+      .panel .actions {
+        justify-content: center;
+        margin-top: 9em;
+      }
+      .panel button {
+        width: 74em;
+        height: 18em;
+      }
+      .panel button span {
+        font-size: 10em;
+      }
+      .panel #resume {
+        color: #4c2832;
+        background: #ffcf59;
+        box-shadow: 0 0 0 1em #0e1334, inset 0 1em #ffec97, inset 0 -2em #d36e42, 0 2em #0b102b;
+      }
+      .panel #resume:hover {
+        background: #ffe891;
+      }
+      #party {
+        width: 176em;
+        margin: 0 auto 4em;
+      }
+      #touch {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        .keys {
+          display: none;
+        }
+        #touch {
+          display: grid;
+          width: 39em;
+          height: 16em;
+        }
+        #touch span {
+          font-size: 9em;
+        }
+        #say {
+          max-width: 33em;
+        }
+      }
+
+      @media (max-width: 650px) and (orientation: portrait) {
+        main {
+          font-size: clamp(1.7px, 0.49vw, 2.7px);
+        }
+        header {
+          flex-direction: column;
+          height: auto;
+          gap: 7em;
+          padding-bottom: 9em;
+        }
+        h1 {
+          font-size: 19em;
+        }
+        .actions {
+          gap: 2.5em;
+        }
+        .hud .stat {
+          min-width: 37em;
+        }
+        #levels {
+          width: 15em;
+        }
+        .hud .stat span {
+          font-size: 9.2em;
+        }
+        .stat canvas {
+          width: 10em;
+        }
+        .stat,
+        button {
+          height: 20em;
+        }
+        button {
+          width: 20em;
+        }
+        footer {
+          flex-direction: column;
+          height: auto;
+          gap: 9em;
+          padding-top: 10em;
+        }
+        #touch {
+          width: 70em;
+          height: 22em;
+        }
+        #touch span {
+          font-size: 12em;
+        }
+        #say {
+          max-width: 15em;
+          font-size: 11em;
+        }
+        #who {
+          font-size: 10em;
+        }
+        #overlay {
+          position: fixed;
+          z-index: 2;
+        }
+        .panel {
+          width: 88vw;
+          font-size: 0.97em;
+        }
+        .panel p {
+          font-size: 10.2em;
+        }
+        #byline {
+          flex-wrap: wrap;
+          row-gap: 1em;
+        }
+        .panel button {
+          height: 23em;
+        }
+      }
+      @media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+        .panel {
+          width: 272em;
+          font-size: 1.06em;
+        }
+        .panel p {
+          font-size: 11em;
+        }
+        #touch {
+          width: 50em;
+          height: 21em;
+        }
+        #touch span {
+          font-size: 12em;
+        }
+        #say {
+          font-size: 11em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="night"></canvas>
+    <main>
+      <header>
+        <div class="brand">
+          <canvas id="logo"></canvas>
+          <h1>Shwimp’s <b>Snow Taxi</b></h1>
+        </div>
+        <div class="actions">
+          <div class="hud">
+            <div class="stat" title="Cats at the lodge">
+              <canvas id="face"></canvas><span id="saved">0 / 8</span>
+            </div>
+            <div class="stat" title="Tips">
+              <canvas id="coin"></canvas><span id="tips">000</span>
+            </div>
+            <div class="stat" title="Ride time">
+              <canvas id="clock"></canvas><span id="time">0:00</span>
+            </div>
+          </div>
+          <div id="mixer">
+            <button id="music" title="Turn music off (N)" aria-label="Turn music off">
+              <canvas></canvas>
+            </button>
+            <button
+              id="levels"
+              title="Music volume"
+              aria-label="Music volume"
+              aria-controls="volumePanel"
+              aria-expanded="false"
+            ></button>
+            <div id="volumePanel" hidden>
+              <label for="volume"
+                >Music volume <output id="percent" for="volume">100%</output></label
+              >
+              <input
+                id="volume"
+                type="range"
+                min="0"
+                max="100"
+                value="100"
+                aria-label="Music volume"
+              />
+            </div>
+          </div>
+          <button id="sound" aria-label="Mute sounds" title="Mute sounds (M)">
+            <canvas></canvas>
+          </button>
+          <button id="pause" aria-label="Pause and how to play" title="Pause and how to play (P)">
+            <canvas></canvas>
+          </button>
+        </div>
+      </header>
+      <div id="frame">
+        <div
+          id="mount"
+          role="application"
+          aria-label="Shwimp’s Snow Taxi. Move with arrows, WASD or a pointer. Collect cats and return them to the lodge. Space dashes. P for help."
+        ></div>
+        <div id="overlay" hidden>
+          <div class="panel" role="dialog" aria-labelledby="heading" aria-modal="true">
+            <canvas id="party"></canvas>
+            <h2 id="heading"></h2>
+            <div id="summary"></div>
+            <div class="actions">
+              <button id="resume"><span>Resume</span></button
+              ><button id="restart"><span>Restart</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <div class="tip">
+          <canvas id="boss"></canvas>
+          <div>
+            <div id="byline"><span id="who">Catherine</span><span id="errand"></span></div>
+            <div id="say" aria-live="polite">Pick up all 8 cats and bring them to the lodge!</div>
+          </div>
+        </div>
+        <div class="keys">
+          <div class="group">
+            <div class="key"><span>W A S D</span></div>
+            <div class="key" aria-label="arrow keys">
+              <canvas id="arrows" style="width: 31em"></canvas>
+            </div>
+            <span>Move</span>
+          </div>
+          <div class="group">
+            <div class="key" id="dash">
+              <span>Space</span>
+              <div id="fill"></div>
+            </div>
+            <span>Dash</span>
+          </div>
+        </div>
+        <button id="touch"><span>Dash</span></button>
+      </footer>
+    </main>
+    <!--
+LICENSES_HERE
+-->
+    <script>
+      LIB_HERE;
+    </script>
+    <script>
+      const atlas = CATS_HERE;
+      GAME_HERE;
+    </script>
+  </body>
+</html>
