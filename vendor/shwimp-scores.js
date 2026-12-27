@@ -3,7 +3,7 @@
 :host { display: block }
 :host([hidden]), [hidden] { display: none !important }
 .box {
-  all: initial; display: block; box-sizing: border-box; padding: var(--score-gap, 12px);
+  all: initial; visibility: inherit; display: block; box-sizing: border-box; padding: var(--score-gap, 12px);
   font: 400 var(--score-size, 16px)/1.4 var(--score-font, system-ui, sans-serif);
   color: var(--score-text, #1c1c1f); background: var(--score-surface, #fff);
   border: 1px solid var(--score-line, #d8d8df); border-radius: var(--score-radius, 8px);
