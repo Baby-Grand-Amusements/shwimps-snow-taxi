@@ -43,6 +43,14 @@ let images = {},
   lastStep = 0,
   speech = 0,
   initial = true
+// The shared scoreboards. Offline, a ride waits on this device and the game carries on as usual.
+const scores = ShwimpScores.create({ game: 'shwimps-snow-taxi' })
+let run
+function showBoard(id) {
+  document.querySelector('score-board').setAttribute('board', id)
+  for (const b of document.querySelectorAll('.boards button'))
+    b.setAttribute('aria-pressed', String(b.dataset.board === id))
+}
 // One optional errand per shift. Progress is committed only when the last rider gets home.
 const jobs = [
   {
@@ -723,6 +731,13 @@ function win() {
     '</p>'
   $('resume').firstChild.textContent = 'Play again'
   $('restart').hidden = true
+  run.finish({ coins: tips, time: Math.round(elapsed * 1000) })
+  // Laid out now but not seen until the cheering is over, so the scores are in by then.
+  const panel = document.querySelector('.panel')
+  panel.classList.add('won')
+  $('overlay').classList.add('later')
+  $('overlay').hidden = false
+  panel.scrollTop = 0
   for (let j = 0; j < 8; j++) {
     fx(900 + 70 * j, 1600 + 80 * j, 0.21, j * 0.07, 0.035)
     burst(82 + 36 * j, 105 + sin(j) * 30, bulbs[j % 5], 20)
@@ -757,6 +772,7 @@ function pause() {
     ' for 150 coins. Finish all 3 errands across runs for a Santa hat!</p><p>Arrows, WASD or tap to move. Space to dash.</p>'
   $('resume').firstChild.textContent = 'Resume'
   $('restart').hidden = false
+  document.querySelector('.panel').classList.remove('won')
   $('overlay').hidden = false
 }
 function clearInput() {
@@ -767,6 +783,7 @@ function clearInput() {
 function go() {
   if (mode === 'ready') {
     mode = 'play'
+    run = scores.start()
     say(
       pick([
         'My sister invented public transportation.',
@@ -816,6 +833,11 @@ function listen() {
     muted = false
     audioControls()
   }
+  for (const b of document.querySelectorAll('.boards button'))
+    b.onclick = (e) => {
+      showBoard(b.dataset.board)
+      if (e.detail) b.blur() // clicked rather than pressed, so Enter still means another shift
+    }
   $('levels').onclick = () => showVolume($('volumePanel').hidden)
   $('volume').oninput = (e) => {
     const level = e.target.valueAsNumber
@@ -850,6 +872,7 @@ function listen() {
     }
     if (k === 'Space' && e.target.closest('#mixer button') && e.target.matches(':focus-visible'))
       return
+    if (/^(Enter|Space)$/.test(k) && e.target.matches('.boards button:focus-visible')) return
     if (k === 'Enter' && document.activeElement.matches('button:focus-visible') && mode !== 'won')
       return
     if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(k)) e.preventDefault()
@@ -858,8 +881,10 @@ function listen() {
     if (k === 'KeyN') $('music').click()
     else if (k === 'KeyM') $('sound').click()
     else if (k === 'Escape' || k === 'KeyP') pause()
-    else if (mode === 'won' && ['Enter', 'Space', 'KeyR'].includes(k)) restart()
-    else if (mode === 'paused' && k === 'Enter') pause()
+    else if (mode === 'won' && ['Enter', 'Space', 'KeyR'].includes(k)) {
+      e.preventDefault() // or Enter would also click the button it is on, which pauses the new shift
+      restart()
+    } else if (mode === 'paused' && k === 'Enter') pause()
     else if (mode === 'paused' && k === 'KeyR') restart()
     else if (k === 'Space') boost()
     else if (
@@ -1181,7 +1206,7 @@ function render(dt) {
   if (mode === 'play') drive(dt)
   if (mode === 'finish' && (finish -= dt) <= 0) {
     mode = 'won'
-    $('overlay').hidden = false
+    $('overlay').classList.remove('later')
   }
   g.drawImage(world, 0, 0)
   blowSnow()

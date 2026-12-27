@@ -34,6 +34,17 @@ A completed shift rotates the errand even if you skip it. Restart mid-shift to t
 - The optional errand pays 150 coins.
 - Finish under 45 seconds for one extra coin per tenth of a second saved.
 
+## High scores
+
+Bring all eight cats home to land on two public scoreboards: **Coins** and **Fastest ride**, each for today, this week and all time. They appear beside your result.
+
+- **A name is optional.** The game asks after your first win, never before you play. Choose **Skip** and the score stays on your device.
+- **Everyone can see your name and scores**, so don't use your full name. **Change name** beside your result also lets you remove all your scores.
+- **One name works in every game** on this site that shares these scoreboards.
+- **The game plays the same without a connection.** Your own bests are always kept on your device. A ride that started online and couldn't be posted is sent the next time you open the game, if that is within a day.
+
+The game contacts `scores.shwimp.dev` when it shows a scoreboard, starts a ride or posts a score. If you choose a name, the service stores that name, your best scores, and your rides from the last 7 days. It also keeps a scrambled fingerprint of your network and browser type for 30 days, to limit spam and to recognize you if you clear your browser. It never stores your network address.
+
 ## Build and play offline
 
 Use Node.js 22 and npm. From the repository root, run
@@ -43,7 +54,7 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-Open **`dist/index.html`** in a browser. You can copy that single file to another computer. It includes the game, sprites, music, font and library notices. No server or account is needed.
+Open **`dist/index.html`** in a browser. You can copy that single file to another computer. It includes the game, sprites, music, font and library notices. No server or account is needed. Only the public scoreboards need a connection.
 
 Run `npm run build` after an edit. The `check` command also checks JavaScript syntax. For a quick playtest, pick up a rider, dash, change the music volume, deliver all eight cats and choose **Play again**.
 
@@ -53,7 +64,10 @@ Run `npm run build` after an edit. The `check` command also checks JavaScript sy
 | [src/art.js](src/art.js) | Pixel scenery drawn on a 416 × 224 grid |
 | [src/index.html](src/index.html) | Layout, controls and build placeholders |
 | [assets](assets) | Cat frames and the soundtrack |
+| [vendor](vendor) | A built copy of the scoreboard library |
 | [scripts/build.mjs](scripts/build.mjs) | Standalone HTML builder |
+
+The scoreboard library has its own repository. To update it, run `npm run build` there and copy `dist/shwimp-scores.js` to `vendor/`. That repository's browser tests also play this game.
 
 ## Deployment
 
@@ -63,7 +77,7 @@ Run `npm run build` after an edit. The `check` command also checks JavaScript sy
 
 - The cat sprites come from the [Shwimp Valley v1 collection](https://assets.shwimp.dev/shwimp-valley/v1/cats.gif), used with permission.
 - **Sleighbells** is an original instrumental made with Sound and edited into a 40-second loop.
-- [Phaser](https://phaser.io/) and [EventEmitter3](https://github.com/primus/eventemitter3) are distributed under the MIT license. [Jersey 10](https://github.com/scfried/soft-type-jersey) uses the SIL Open Font License 1.1. Their license texts are included in the built HTML.
+- [Phaser](https://phaser.io/) and [EventEmitter3](https://github.com/primus/eventemitter3) are distributed under the MIT license, and so is the scoreboard library, shwimp-scores. [Jersey 10](https://github.com/scfried/soft-type-jersey) uses the SIL Open Font License 1.1. Their license texts are included in the built HTML.
 
 ## License
 

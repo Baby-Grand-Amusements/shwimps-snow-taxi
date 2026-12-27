@@ -326,6 +326,7 @@
         position: absolute;
         inset: 0;
         display: grid;
+        grid-template: 100% / 100%;
         place-items: center;
         background: #091235aa;
         cursor: auto;
@@ -374,8 +375,83 @@
       .panel #resume:hover {
         background: #ffe891;
       }
+      /* A win shows the scoreboards beside the result, or below it on an upright phone. The panel
+         is always as tall as with the name form open, so it keeps still when that closes. */
+      #overlay.later {
+        visibility: hidden;
+      }
+      .panel.won {
+        width: 404em;
+        max-width: calc(100% - 8em);
+        min-height: min(195em, 100% - 8em);
+        max-height: calc(100% - 8em);
+        padding: 6em 9em;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 8em;
+        align-items: center;
+      }
+      #card,
+      #ranks {
+        min-width: 0;
+      }
+      #ranks {
+        display: none;
+        gap: 4em;
+      }
+      .won #ranks {
+        display: grid;
+      }
+      .boards {
+        display: flex;
+        gap: 3em;
+        margin: 0 1em;
+      }
+      .boards button {
+        flex: 1;
+        width: auto;
+        height: 14em;
+      }
+      .boards button span {
+        font-size: 9em;
+      }
+      .boards button[aria-pressed="true"] {
+        color: #4c2832;
+        background: #ffcf59;
+        box-shadow: 0 0 0 1em #0e1334, inset 0 1em #ffec97, inset 0 -2em #d36e42, 0 2em #0b102b;
+      }
+      score-board,
+      score-entry {
+        --score-font: Jersey, monospace;
+        --score-size: max(8.6em, 14px);
+        --score-text: #fff6dc;
+        --score-muted: #b9d8ff;
+        --score-surface: #171d40;
+        --score-line: #475689;
+        --score-accent: #ffda68;
+        --score-on-accent: #4c2832;
+        --score-radius: 0.3em;
+        --score-gap: 0.5em;
+        text-align: left;
+      }
+      /* The buttons above already say which board this is. */
+      score-board::part(title) {
+        display: none;
+      }
+      score-board::part(rank),
+      score-board::part(name),
+      score-board::part(value) {
+        padding-block: 0.1em;
+      }
+      score-board::part(me) {
+        background: #344078;
+      }
       #party {
         width: 176em;
+        max-width: 100%;
         margin: 0 auto 4em;
       }
       #touch {
@@ -457,9 +533,15 @@
           position: fixed;
           z-index: 2;
         }
-        .panel {
+        .panel,
+        .panel.won {
           width: 88vw;
           font-size: 0.97em;
+        }
+        .panel.won {
+          min-height: min(365em, 100% - 8em);
+          grid-template-columns: 1fr;
+          align-content: start;
         }
         .panel p {
           font-size: 10.2em;
@@ -477,6 +559,19 @@
           width: 272em;
           font-size: 1.06em;
         }
+        .panel.won {
+          width: 100%;
+          min-height: calc(100% - 8em);
+        }
+        /* The scoreboards scroll. The result and its button stay put. */
+        .won #ranks {
+          align-self: start;
+        }
+        .won #card {
+          position: sticky;
+          top: 0;
+          align-self: start;
+        }
         .panel p {
           font-size: 11em;
         }
@@ -489,6 +584,12 @@
         }
         #say {
           font-size: 11em;
+        }
+      }
+      /* Phones zoom in on anything smaller when it is tapped. */
+      @media (pointer: coarse) {
+        score-entry::part(input) {
+          font-size: 16px;
         }
       }
     </style>
@@ -554,12 +655,22 @@
         ></div>
         <div id="overlay" hidden>
           <div class="panel" role="dialog" aria-labelledby="heading" aria-modal="true">
-            <canvas id="party"></canvas>
-            <h2 id="heading"></h2>
-            <div id="summary"></div>
-            <div class="actions">
-              <button id="resume"><span>Resume</span></button
-              ><button id="restart"><span>Restart</span></button>
+            <div id="card">
+              <canvas id="party"></canvas>
+              <h2 id="heading"></h2>
+              <div id="summary"></div>
+              <div class="actions">
+                <button id="resume"><span>Resume</span></button
+                ><button id="restart"><span>Restart</span></button>
+              </div>
+            </div>
+            <div id="ranks">
+              <score-entry game="shwimps-snow-taxi"></score-entry>
+              <div class="boards" role="group" aria-label="Scoreboard">
+                <button data-board="coins" aria-pressed="true"><span>Coins</span></button
+                ><button data-board="time" aria-pressed="false"><span>Fastest ride</span></button>
+              </div>
+              <score-board game="shwimps-snow-taxi" board="coins" rows="3"></score-board>
             </div>
           </div>
         </div>

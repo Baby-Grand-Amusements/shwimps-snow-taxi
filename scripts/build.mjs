@@ -38,6 +38,8 @@ function inject(source, marker, content) {
 const font = 'node_modules/@fontsource/jersey-10/'
 const phaser = 'node_modules/phaser/'
 const game =
+  text('vendor/shwimp-scores.js') +
+  '\n;\n' +
   text('src/art.js') +
   '\n' +
   inject(text('src/game.js'), 'MUSIC_HERE', data('assets/Sleighbells.mp3'))
@@ -49,6 +51,8 @@ const notices = [
   text(phaser + 'LICENSE.md'),
   text('node_modules/eventemitter3/LICENSE'),
   text(font + 'LICENSE'),
+  'shwimp-scores',
+  text('vendor/shwimp-scores.LICENSE.txt'),
 ].join('\n\n')
 const embed = {
   FONT_HERE: data(font + 'files/jersey-10-latin-400-normal.woff2'),
