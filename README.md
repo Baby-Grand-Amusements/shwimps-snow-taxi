@@ -1,10 +1,10 @@
 # Shwimp’s Snow Taxi
 
-**[Play in your browser](https://dills122.github.io/shwimps-snow-taxi/)** · [Deployment status](https://github.com/dills122/shwimps-snow-taxi/actions/workflows/pages.yml)
+**[Play in your browser](https://baby-grand-amusements.github.io/shwimps-snow-taxi/)** · [Deployment status](https://github.com/dills122/shwimps-snow-taxi/actions/workflows/pages.yml)
 
 Shwimp has eight customers, zero engines and one skeptical CEO. Her big sister Catherine is waiting at the lodge. Can you get everyone home in a single train of sleighs?
 
-[![Shwimp in a snowy village, with eight cats waiting for rides and a lost star on the ice](docs/gameplay.png)](https://dills122.github.io/shwimps-snow-taxi/)
+[![Shwimp in a snowy village, with eight cats waiting for rides and a lost star on the ice](docs/gameplay.png)](https://baby-grand-amusements.github.io/shwimps-snow-taxi/)
 
 ## Your first shift
 
